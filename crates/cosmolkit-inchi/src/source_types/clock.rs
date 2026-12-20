@@ -24,6 +24,14 @@ impl SourceClock for i32 {
 pub(crate) struct LiveSourceClock;
 
 impl SourceClock for LiveSourceClock {
+    // A freestanding Wasm host provides no clock. Use InchiClock's existing
+    // unavailable-clock path, leaving elapsed-time enforcement to the host.
+    #[cfg(all(target_family = "wasm", not(feature = "browser-clock")))]
+    fn sample(self) -> clock_t {
+        -1
+    }
+
+    #[cfg(any(not(target_family = "wasm"), feature = "browser-clock"))]
     fn sample(self) -> clock_t {
         // VERBATIM SOURCE FRAGMENT: ichicano.c113..119
         //     clock_t c = clock( );
