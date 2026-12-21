@@ -9,13 +9,21 @@ The `render` feature on `cosmolkit-depict` includes SVG and PNG drawing and thei
 
 ReShiki sets `default-features = false` on its direct dependency on
 `cosmolkit-depict`. It uses the detached coordinate API and draws with its
-own renderer. This avoids a second SVG and font stack. The CoordGen source,
-parameters, embedded templates and chemistry algorithms are unchanged.
+own renderer. This avoids a second SVG and font stack.
 
-To check the two builds, run both commands from this checkout.
+ReShiki also opts into `coordgen-stop-at-zero`. The macrocycle scorer
+subtracts penalties from zero. Once a valid shape scores zero, later shapes
+cannot beat it. In the upstream loop, a zero score returns before the
+candidate counter advances. A long, unsubstituted carbon ring can therefore
+keep generating equivalent shapes well past the usual search budget. This
+feature accepts the first perfect fit immediately. The default search,
+scoring rules, embedded templates and coordinate parameters stay unchanged.
+
+Run these commands from this checkout to check the drawing builds.
 
 ```sh
 cargo test --locked -p cosmolkit-depict --no-default-features
+cargo test --locked -p cosmolkit-depict --no-default-features --features coordgen-stop-at-zero --lib coordgen::
 cargo test --locked -p cosmolkit-depict
 ```
 

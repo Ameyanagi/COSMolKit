@@ -725,6 +725,18 @@ mod tests {
         }
     }
     #[test]
+    #[cfg(feature = "coordgen-stop-at-zero")]
+    fn unrestrained_sixty_membered_ring_accepts_the_first_perfect_shape() {
+        let (g, c) = ring(60);
+        let mut e = Engine::initialize(g, c, 0.01, false, false, false, false);
+        e.run_generate_coordinates();
+        assert_eq!(e.prepared.reference_atoms.len(), 60);
+        for b in &e.graph.bonds {
+            let d = e.graph.atoms[b.start.0].coordinates - e.graph.atoms[b.end.0].coordinates;
+            assert!((d.length() - 50.0).abs() < 0.02);
+        }
+    }
+    #[test]
     fn complete_macrocycle_and_recursive_forced_open_lifecycle() {
         for force_open in [false, true] {
             let (g, c) = ring(12);

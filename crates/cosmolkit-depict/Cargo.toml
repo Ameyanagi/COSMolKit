@@ -15,6 +15,8 @@ documentation = "https://docs.rs/cosmolkit"
 # Coordinate-only clients can use the detached layout API without a renderer.
 default = ["render"]
 render = ["dep:glam", "dep:tiny-skia", "dep:usvg", "dep:resvg"]
+# End the macrocycle search once no remaining shape can improve the score.
+coordgen-stop-at-zero = []
 
 [dependencies]
 cosmolkit-macros = { path = "../cosmolkit-macros", version = "0.6.6" }

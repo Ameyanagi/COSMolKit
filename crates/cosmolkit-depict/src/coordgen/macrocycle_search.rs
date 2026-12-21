@@ -166,7 +166,9 @@ impl MacrocycleBuilder {
         // CoordGen❗✔️:     }
         // CoordGen❗✔️:     return coordinates;
         // CoordGen❗✔️: }
-        // Behavior/cost: same initial shapes even under forced-open, strict source thresholds, last found value (not sticky), source fallback and minimization flags. No set scorer substitute; this cyclic module stays unexposed until that actual dependency closes.
+        // Behavior/cost: the default retains the source thresholds, last
+        // found value, fallback and minimization flags. The opt-in early
+        // exit below avoids generating equivalent shapes after a perfect fit.
         let count = atoms.len() as i32;
         let mut p = Polyomino::default();
         p.build_with_vertices_n(count);
@@ -204,7 +206,13 @@ impl MacrocycleBuilder {
                     chosen_start = best_start;
                     chosen_score = best_score;
                     chosen = pols[best_p].clone();
-                    if best_score > acceptable {
+                    // A valid path starts at zero and only loses points.
+                    // match_polyominoes returns on zero before counting the
+                    // candidate, so the search budget alone cannot stop a
+                    // ring whose first shape in every batch fits perfectly.
+                    if best_score > acceptable
+                        || (cfg!(feature = "coordgen-stop-at-zero") && best_score == 0)
+                    {
                         break;
                     }
                 }
